@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách thí sinh</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #fcefee;
+            color: #5a5a5a;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 {
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 800;
+            font-size: 2em;
+            text-align: center;
+            background: linear-gradient(120deg, #b39ddb 0%, #81d4fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .main-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .search-container {
+            position: relative;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            width: 100%;
+            height: 55px;
+            margin-bottom: 20px;
+        }
+        .search-input {
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            border: 2px solid #b5eada;
+            padding: 0 60px 0 25px;
+            font-family: inherit;
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #5a5a5a;
+            background-color: #ffffff;
+            outline: none;
+            opacity: 1;
+            transition: border-color 0.3s ease;
+            box-shadow: 0 10px 25px rgba(181, 234, 218, 0.4);
+        }
+        .search-input:focus {
+            border-color: #81d4fa;
+        }
+        .search-btn {
+            position: absolute;
+            right: 0;
+            width: 55px;
+            height: 55px;
+            background-color: #b5eada;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(181, 234, 218, 0.5);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .search-btn svg {
+            fill: #3b6961;
+            width: 22px;
+            height: 22px;
+        }
+        .table-container {
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(234, 204, 208, 0.6);
+            overflow: hidden;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 18px 20px;
+            text-align: center; 
+            border-bottom: 1px solid #f2ece9;
+        }
+        th {
+            background-color: #b5eada;
+            color: #3b6961;
+            font-weight: 800;
+            font-size: 1.05em;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr {
+            transition: background-color 0.3s ease;
+        }
+        tbody tr:hover {
+            background-color: #fdf7f6;
+        }
+        .name-link {
+            color: #6a8caf;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .name-link:hover {
+            color: #ff9a9e;
+        }
+        .no-data {
+            color: #ff9a9e;
+            font-weight: 700;
+            padding: 40px !important;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <h2>Danh sách thí sinh dự thi</h2>
+    <div class="main-wrapper">
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Nhập tên hoặc số báo danh để tìm kiếm...">
+            <button class="search-btn">
+                <svg viewBox="0 0 512 512">
+                    <path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ và tên</th>
+                        <th>Ngày sinh</th>
+                        <th>Số báo danh</th>
+                        <th>Địa điểm thi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allData = []; 
+        const tbody = document.querySelector('#dataTable tbody');
+        const searchInput = document.getElementById('searchInput');
+
+        fetch('data.json')
+            .then(response => {
+                if (!response.ok) throw new Error('Không thể tải file JSON');
+                return response.json();
+            })
+            .then(data => {
+                allData = data;
+                renderTable(allData); 
+            })
+            .catch(error => {
+                tbody.innerHTML = `<tr><td colspan="5" class="no-data">Không thể tải dữ liệu: ${error.message}</td></tr>`;
+            });
+
+        function renderTable(dataArray) {
+            tbody.innerHTML = ''; 
+            
+            if (dataArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="no-data">😭 Tiếc quá, không tìm thấy kết quả nào!</td></tr>`;
+                return;
+            }
+            dataArray.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.stt}</td>
+                    <td class="name-link">${item.hoTen}</td>
+                    <td>${item.ngaySinh}</td>
+                    <td>${item.soBaoDanh}</td>
+                    <td>${item.diaDiemThi}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        let debounceTimer;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer); 
+            
+            const keyword = e.target.value.trim().toLowerCase();
+
+            debounceTimer = setTimeout(() => {
+                const filteredData = allData.filter(item => {
+                    return item.hoTen.toLowerCase().includes(keyword) || 
+                           item.soBaoDanh.includes(keyword);
+                });
+                renderTable(filteredData);
+            }, 300);
+        });
+
+    </script>
+</body>
+</html>
